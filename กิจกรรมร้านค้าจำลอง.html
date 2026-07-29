@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>กิจกรรมร้านค้าจำลอง</title>
+  <style>
+    :root{
+      --primary:#1557b0;
+      --secondary:#ffb300;
+      --success:#168a46;
+      --danger:#d33b32;
+      --light:#f4f8ff;
+      --dark:#15304b;
+      --card:#ffffff;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:"Tahoma","Noto Sans Thai",sans-serif;
+      background:linear-gradient(135deg,#dff2ff,#fff6d8);
+      color:var(--dark);
+      min-height:100vh;
+    }
+    .app{max-width:1100px;margin:auto;padding:18px}
+    .header{
+      background:linear-gradient(135deg,var(--primary),#3186d8);
+      color:white;border-radius:22px;padding:22px;
+      box-shadow:0 10px 30px rgba(21,87,176,.25);
+      text-align:center;
+    }
+    h1{margin:0;font-size:clamp(28px,5vw,48px)}
+    .subtitle{margin:8px 0 0;font-size:18px}
+    .panel{
+      margin-top:16px;background:rgba(255,255,255,.94);
+      border-radius:20px;padding:18px;
+      box-shadow:0 8px 24px rgba(28,61,91,.14);
+    }
+    .topbar{
+      display:grid;grid-template-columns:repeat(4,1fr);
+      gap:10px;margin-bottom:14px
+    }
+    .stat{
+      background:var(--light);border:2px solid #d9e8fb;
+      border-radius:14px;padding:10px;text-align:center;font-weight:bold
+    }
+    .stat span{display:block;font-size:22px;color:var(--primary);margin-top:3px}
+    .mission{
+      border-left:7px solid var(--secondary);
+      background:#fff9df;padding:14px;border-radius:12px;
+      font-size:18px;line-height:1.6
+    }
+    .products{
+      display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+      gap:14px;margin-top:16px
+    }
+    .product{
+      border:3px solid transparent;background:var(--card);
+      border-radius:18px;padding:14px;text-align:center;
+      box-shadow:0 5px 16px rgba(25,70,110,.12);
+      cursor:pointer;transition:.18s;position:relative;
+      user-select:none;
+    }
+    .product:hover{transform:translateY(-3px);border-color:#9fc8ff}
+    .product.selected{border-color:var(--success);background:#edfff4}
+    .emoji{font-size:54px}
+    .name{font-size:20px;font-weight:bold;margin:6px 0}
+    .price{font-size:22px;color:var(--danger);font-weight:bold}
+    .estimated{font-size:15px;color:#50677e;margin-top:5px}
+    .checkmark{
+      display:none;position:absolute;top:8px;right:10px;
+      width:28px;height:28px;border-radius:50%;
+      background:var(--success);color:white;align-items:center;
+      justify-content:center;font-weight:bold
+    }
+    .product.selected .checkmark{display:flex}
+    .summary{
+      display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px
+    }
+    .box{border-radius:14px;padding:14px;background:#edf6ff;font-size:18px}
+    .box strong{font-size:25px;color:var(--primary)}
+    .controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+    button{
+      border:0;border-radius:13px;padding:12px 18px;font-size:17px;
+      font-weight:bold;cursor:pointer;transition:.15s
+    }
+    button:hover{transform:scale(1.03)}
+    .primary{background:var(--primary);color:white}
+    .secondary{background:var(--secondary);color:#3a2a00}
+    .ghost{background:#e9eef5;color:#294660}
+    .message{
+      display:none;margin-top:15px;padding:15px;border-radius:14px;
+      font-size:18px;line-height:1.6
+    }
+    .message.good{display:block;background:#eafff1;border:2px solid #6ccc91;color:#116b37}
+    .message.bad{display:block;background:#fff0ef;border:2px solid #f18b83;color:#a6251e}
+    .start-screen{text-align:center;padding:20px}
+    .start-screen p{font-size:18px;line-height:1.7}
+    select,input{
+      padding:11px;border-radius:10px;border:2px solid #bfd5ef;
+      font-size:17px;background:white
+    }
+    .setup{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;align-items:center;margin:16px 0}
+    .hidden{display:none!important}
+    .footer{text-align:center;margin:18px;color:#5a7186}
+    @media(max-width:650px){
+      .topbar{grid-template-columns:1fr 1fr}
+      .summary{grid-template-columns:1fr}
+      .app{padding:10px}
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <h1>🛒 กิจกรรมร้านค้าจำลอง</h1>
+    <p class="subtitle">กิจกรรมฝึกการประมาณราคาและการตัดสินใจเลือกซื้อสินค้าอย่างชาญฉลาด</p>
+  </header>
+
+  <section id="startScreen" class="panel start-screen">
+    <h2>วิธีเล่น</h2>
+    <p>
+      เลือกสินค้าตามเงื่อนไขของภารกิจ แล้วใช้ “ราคาประมาณ” ช่วยตัดสินใจ<br>
+      เลือกให้ครบตามจำนวน โดยยอดจริงต้องไม่เกินงบประมาณ
+    </p>
+    <div class="setup">
+      <label>ระดับการประมาณราคา</label>
+      <select id="roundMode">
+        <option value="whole">จำนวนเต็มบาทที่ใกล้เคียงที่สุด</option>
+        <option value="ten">จำนวนเต็มสิบบาทที่ใกล้เคียงที่สุด</option>
+      </select>
+      <label>จำนวนรอบ</label>
+      <select id="roundCount">
+        <option value="5">5 รอบ</option>
+        <option value="10" selected>10 รอบ</option>
+      </select>
+    </div>
+    <button class="primary" onclick="startGame()">เริ่มเกม ▶</button>
+  </section>
+
+  <main id="gameScreen" class="panel hidden">
+    <div class="topbar">
+      <div class="stat">รอบ<span id="roundText">1/10</span></div>
+      <div class="stat">คะแนน<span id="scoreText">0</span></div>
+      <div class="stat">เวลารอบนี้<span id="timeText">60</span></div>
+      <div class="stat">ดาวสะสม<span id="starText">⭐ 0</span></div>
+    </div>
+
+    <div id="missionText" class="mission"></div>
+    <div id="products" class="products"></div>
+
+    <div class="summary">
+      <div class="box">ยอดจริงรวม<br><strong id="actualTotal">0.00 บาท</strong></div>
+      <div class="box">ยอดประมาณรวม<br><strong id="estimateTotal">0 บาท</strong></div>
+    </div>
+
+    <div class="controls">
+      <button class="ghost" onclick="clearSelection()">ล้างคำตอบ</button>
+      <button class="secondary" onclick="showHint()">💡 คำใบ้</button>
+      <button class="primary" onclick="checkAnswer()">ตรวจคำตอบ</button>
+    </div>
+    <div id="message" class="message"></div>
+  </main>
+
+  <section id="endScreen" class="panel start-screen hidden">
+    <h2>🎉 จบเกมแล้ว</h2>
+    <p id="finalResult"></p>
+    <button class="primary" onclick="restartGame()">เล่นอีกครั้ง</button>
+  </section>
+
+  <div class="footer">เหมาะสำหรับนักเรียนชั้นประถมศึกษาปีที่ 5 • เรื่องค่าประมาณของทศนิยม</div>
+</div>
+
+<script>
+const catalog = [
+  {name:"นม", emoji:"🥛", price:58.75},
+  {name:"ขนมปัง", emoji:"🍞", price:39.50},
+  {name:"น้ำผลไม้", emoji:"🧃", price:62.25},
+  {name:"แอปเปิล", emoji:"🍎", price:27.80},
+  {name:"กล้วย", emoji:"🍌", price:34.45},
+  {name:"ไข่ไก่", emoji:"🥚", price:49.90},
+  {name:"โยเกิร์ต", emoji:"🥣", price:32.60},
+  {name:"ข้าวสาร", emoji:"🍚", price:84.35},
+  {name:"บะหมี่", emoji:"🍜", price:18.75},
+  {name:"น้ำดื่ม", emoji:"💧", price:14.25},
+  {name:"คุกกี้", emoji:"🍪", price:44.65},
+  {name:"ชีส", emoji:"🧀", price:71.40}
+];
+
+let mode = "whole";
+let maxRounds = 10;
+let round = 1;
+let score = 0;
+let stars = 0;
+let selected = new Set();
+let currentItems = [];
+let mission = {};
+let seconds = 60;
+let timer = null;
+let answered = false;
+
+function estimate(v){
+  return mode === "whole" ? Math.round(v) : Math.round(v/10)*10;
+}
+function money(v){ return v.toFixed(2); }
+
+function startGame(){
+  mode = document.getElementById("roundMode").value;
+  maxRounds = Number(document.getElementById("roundCount").value);
+  round=1; score=0; stars=0;
+  document.getElementById("startScreen").classList.add("hidden");
+  document.getElementById("endScreen").classList.add("hidden");
+  document.getElementById("gameScreen").classList.remove("hidden");
+  newRound();
+}
+
+function newRound(){
+  answered=false;
+  selected.clear();
+  seconds=60;
+  clearInterval(timer);
+  currentItems = shuffle([...catalog]).slice(0,6);
+
+  const count = Math.random() < .55 ? 2 : 3;
+  const sorted = [...currentItems].sort((a,b)=>a.price-b.price);
+  const minPossible = sorted.slice(0,count).reduce((s,x)=>s+x.price,0);
+  const middle = shuffle([...currentItems]).slice(0,count).reduce((s,x)=>s+x.price,0);
+  const budget = Math.ceil(Math.max(minPossible+5, middle+Math.random()*25));
+
+  mission = {count,budget};
+  document.getElementById("missionText").innerHTML =
+    `<b>ภารกิจรอบที่ ${round}</b><br>
+    เลือกสินค้าให้ครบ <b>${count} ชิ้น</b> และให้ราคารวมจริง <b>ไม่เกิน ${budget} บาท</b><br>
+    ใช้การประมาณราคาเป็น${mode==="whole" ? "จำนวนเต็มบาท" : "จำนวนเต็มสิบบาท"}ที่ใกล้เคียงที่สุด`;
+
+  renderProducts();
+  updateSummary();
+  updateStats();
+  document.getElementById("message").className="message";
+  document.getElementById("message").innerHTML="";
+
+  document.getElementById("timeText").textContent=seconds;
+  timer=setInterval(()=>{
+    seconds--;
+    document.getElementById("timeText").textContent=seconds;
+    if(seconds<=0){
+      clearInterval(timer);
+      if(!answered){
+        answered=true;
+        showResult(false,"หมดเวลาแล้ว ลองพิจารณาราคาประมาณให้เร็วขึ้นในรอบถัดไป");
+        setTimeout(nextRound,1800);
+      }
+    }
+  },1000);
+}
+
+function renderProducts(){
+  const box=document.getElementById("products");
+  box.innerHTML="";
+  currentItems.forEach((p,i)=>{
+    const card=document.createElement("div");
+    card.className="product";
+    card.dataset.index=i;
+    card.innerHTML=`
+      <div class="checkmark">✓</div>
+      <div class="emoji">${p.emoji}</div>
+      <div class="name">${p.name}</div>
+      <div class="price">${money(p.price)} บาท</div>
+      <div class="estimated">≈ ${estimate(p.price)} บาท</div>`;
+    card.onclick=()=>toggleProduct(i,card);
+    box.appendChild(card);
+  });
+}
+
+function toggleProduct(i,card){
+  if(answered) return;
+  if(selected.has(i)){
+    selected.delete(i); card.classList.remove("selected");
+  } else {
+    selected.add(i); card.classList.add("selected");
+  }
+  updateSummary();
+}
+
+function getTotals(){
+  let actual=0, est=0;
+  selected.forEach(i=>{
+    actual+=currentItems[i].price;
+    est+=estimate(currentItems[i].price);
+  });
+  return {actual,est};
+}
+
+function updateSummary(){
+  const t=getTotals();
+  document.getElementById("actualTotal").textContent=money(t.actual)+" บาท";
+  document.getElementById("estimateTotal").textContent=t.est+" บาท";
+}
+
+function updateStats(){
+  document.getElementById("roundText").textContent=`${round}/${maxRounds}`;
+  document.getElementById("scoreText").textContent=score;
+  document.getElementById("starText").textContent=`⭐ ${stars}`;
+}
+
+function clearSelection(){
+  if(answered) return;
+  selected.clear();
+  document.querySelectorAll(".product").forEach(x=>x.classList.remove("selected"));
+  updateSummary();
+}
+
+function showHint(){
+  if(answered) return;
+  const msg=document.getElementById("message");
+  msg.className="message bad";
+  const estBudget = mode==="whole" ? Math.round(mission.budget) : Math.round(mission.budget/10)*10;
+  msg.innerHTML=`💡 ลองเลือกสินค้าที่มีราคาประมาณรวมใกล้เคียง แต่ไม่เกินประมาณ <b>${estBudget} บาท</b> และตรวจยอดจริงอีกครั้ง`;
+}
+
+function checkAnswer(){
+  if(answered) return;
+  const t=getTotals();
+  if(selected.size!==mission.count){
+    showResult(false,`ต้องเลือกสินค้าให้ครบ ${mission.count} ชิ้น ขณะนี้เลือก ${selected.size} ชิ้น`);
+    return;
+  }
+  answered=true;
+  clearInterval(timer);
+  if(t.actual<=mission.budget){
+    let gained = 10;
+    if(seconds>=40) gained+=5;
+    if(mission.budget-t.actual<=15) gained+=5;
+    score+=gained;
+    stars++;
+    showResult(true,`ถูกต้อง! ยอดจริง ${money(t.actual)} บาท ไม่เกินงบ ${mission.budget} บาท ได้ ${gained} คะแนน`);
+  }else{
+    showResult(false,`ยอดจริง ${money(t.actual)} บาท เกินงบ ${mission.budget} บาท อยู่ ${money(t.actual-mission.budget)} บาท`);
+  }
+  updateStats();
+  setTimeout(nextRound,2200);
+}
+
+function showResult(ok,text){
+  const msg=document.getElementById("message");
+  msg.className="message "+(ok?"good":"bad");
+  msg.innerHTML=(ok?"✅ ":"❌ ")+text;
+}
+
+function nextRound(){
+  if(round>=maxRounds){ endGame(); }
+  else { round++; newRound(); }
+}
+
+function endGame(){
+  clearInterval(timer);
+  document.getElementById("gameScreen").classList.add("hidden");
+  document.getElementById("endScreen").classList.remove("hidden");
+  const maxScore=maxRounds*20;
+  let level = score>=maxScore*.8 ? "ยอดเยี่ยมมาก 🌟" :
+              score>=maxScore*.55 ? "ทำได้ดี 👍" : "พยายามต่อไปนะ 💪";
+  document.getElementById("finalResult").innerHTML=
+    `${level}<br><br>คะแนนรวม <b>${score}</b> คะแนน<br>
+     ดาวสะสม <b>${stars}/${maxRounds}</b> ดวง<br>
+     คุณได้ฝึกเลือกซื้อสินค้าและใช้ค่าประมาณในการตัดสินใจแล้ว`;
+}
+
+function restartGame(){
+  document.getElementById("endScreen").classList.add("hidden");
+  document.getElementById("startScreen").classList.remove("hidden");
+}
+
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+</script>
+</body>
+</html>
